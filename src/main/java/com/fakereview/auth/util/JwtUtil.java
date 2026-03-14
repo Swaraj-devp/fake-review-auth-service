@@ -2,6 +2,7 @@ package com.fakereview.auth.util;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
@@ -9,13 +10,16 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-    private String secret = "mysecretkey";
+    @Value("${jwt.secret}")
+    private String secret;
 
-    private long expirationTime = 1000 * 60 * 60; // 1 hour
+    @Value("${jwt.expiration}")
+    private long expirationTime;
 
-    public String generateToken(String username) {
+    public String generateToken(String username, String role) {
 
         return Jwts.builder()
+                .claim("role", role)
                 .setSubject(username)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + expirationTime))
@@ -24,6 +28,7 @@ public class JwtUtil {
     }
 
     public String extractUsername(String token) {
+
         return Jwts.parser()
                 .setSigningKey(secret)
                 .parseClaimsJws(token)
@@ -32,9 +37,14 @@ public class JwtUtil {
     }
 
     public boolean validateToken(String token) {
+
         try {
-            Jwts.parser().setSigningKey(secret).parseClaimsJws(token);
+            Jwts.parser()
+                    .setSigningKey(secret)
+                    .parseClaimsJws(token);
+
             return true;
+
         } catch (Exception e) {
             return false;
         }
