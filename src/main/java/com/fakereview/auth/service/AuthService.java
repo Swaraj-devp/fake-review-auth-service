@@ -33,7 +33,7 @@ public class AuthService {
         User user = new User();
         user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole("USER");
+        user.setRole(request.getRole());
 
         userRepository.save(user);
 
@@ -54,9 +54,12 @@ public class AuthService {
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new RuntimeException("Invalid password");
         }
+        String token = jwtUtil.generateToken(user.getUsername(), user.getRole());
 
-        String token = jwtUtil.generateToken(user.getUsername(),user.getRole());
-
-        return new AuthResponse(token);
+        return new AuthResponse(
+                token,
+                user.getUsername(),
+                user.getRole()
+        );
     }
 }
