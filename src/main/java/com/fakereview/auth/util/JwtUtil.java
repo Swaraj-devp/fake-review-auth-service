@@ -49,4 +49,12 @@ public class JwtUtil {
             return false;
         }
     }
+
+    public String extractRole(String token) {
+        return Jwts.parser()
+                .setSigningKey(secret)
+                .parseClaimsJws(token)
+                .getBody()
+                .get("role", String.class);
+    }
 }
